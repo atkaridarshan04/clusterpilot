@@ -41,30 +41,17 @@ that's `agent/`'s job.
 
 ## Architecture
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.svg">
+  <img src="docs/assets/architecture-light.svg" alt="Architecture: Ask the cluster a question, get an answer from live data and history" width="100%">
+</picture>
+
+[Open the diagram in full size](docs/assets/architecture-full.png). The zone
+of each pod is an example, because Kubernetes decides where pods run.
+
 See [`docs/architecture.md`](docs/architecture.md) for the full system
 diagram, the two request paths through this system (the app itself vs. the
-tools used to operate it), and the module dependency graph. Short version:
-
-```mermaid
-flowchart TB
-    subgraph AWS["AWS (terraform/)"]
-        VPC["VPC"] --> EKS["EKS cluster"]
-        EKS --> ALBC["ALB Controller"]
-        EKS --> ADDONS["ebs-csi +\ncloudwatch-observability"]
-        EKS --> CAS["cluster-autoscaler"]
-    end
-    subgraph K8s["k8s/"]
-        ALBC -->|HTTPS| WP["wordpress + mysql"]
-        EVT["event-exporter"] -.-> ADDONS
-    end
-    subgraph Agent["agent/"]
-        CA["Streamlit + agent_core.py"] -->|MCP| EksMcp["awslabs.eks-mcp-server"]
-    end
-    ADDONS --> CW[("CloudWatch")]
-    EksMcp -->|live| EKS
-    EksMcp -->|history| CW
-    You(("You")) --> CA
-```
+tools used to operate it), and the module dependency graph.
 
 ## Getting started
 
